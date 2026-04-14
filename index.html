@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma de Formación 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        .filter-btn {
+            padding: 0.7rem 1.5rem;
+            border: 2px solid #475569;
+            background: transparent;
+            color: #e2e8f0;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: #60a5fa;
+            background: rgba(96, 165, 250, 0.1);
+            color: #60a5fa;
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.2);
+        }
+
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .clase {
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border-left: 4px solid;
+        }
+
+        .clase::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+
+        .clase-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .clase.pasada {
+            opacity: 0.4;
+            background: rgba(15, 23, 42, 0.5);
+            border-left-color: #64748b;
+            filter: grayscale(80%);
+        }
+
+        .clase.pasada .fecha-badge {
+            background: rgba(100, 116, 139, 0.3);
+            color: #cbd5e1;
+        }
+
+        .clase.proxima {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(168, 85, 247, 0.05) 100%);
+            border-left-color: #60a5fa;
+            box-shadow: 0 8px 32px rgba(96, 165, 250, 0.15);
+            transform: translateX(0);
+        }
+
+        .clase.proxima::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, #60a5fa, #a78bfa);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .clase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .clase-numero {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #60a5fa;
+            min-width: 60px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .clase.pasada .clase-numero {
+            color: #64748b;
+        }
+
+        .clase-info {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .materia {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #f1f5f9;
+        }
+
+        .maestro {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .fecha-badge {
+            display: inline-block;
+            background: rgba(96, 165, 250, 0.2);
+            color: #60a5fa;
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .clase.pasada .fecha-badge {
+            background: rgba(100, 116, 139, 0.2);
+            color: #94a3b8;
+        }
+
+        .badges {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-top: 0.8rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-presencial {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+
+        .badge-virtual {
+            background: rgba(168, 85, 247, 0.2);
+            color: #d8b4fe;
+        }
+
+        .badge-clinica {
+            background: rgba(236, 72, 153, 0.2);
+            color: #f472b6;
+        }
+
+        .contenido {
+            margin-top: 1.2rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .contenido-titulo {
+            font-weight: 600;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .contenido-texto {
+            color: #e2e8f0;
+            margin-bottom: 0.8rem;
+        }
+
+        .materiales {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .materiales-titulo {
+            font-weight: 600;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .material-item {
+            color: #a1a5af;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .material-item::before {
+            content: '▸';
+            color: #60a5fa;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .lectura-extra {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 3px solid #60a5fa;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-top: 0.8rem;
+            color: #bfdbfe;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .video-link {
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .video-link a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .video-link a:hover {
+            background: rgba(96, 165, 250, 0.2);
+            transform: translateX(4px);
+        }
+
+        .video-link a::before {
+            content: '▶';
+            font-size: 0.8rem;
+        }
+
+        .fecha-pasada {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .estado-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .estado-pasada {
+            background: rgba(100, 116, 139, 0.3);
+            color: #cbd5e1;
+        }
+
+        .estado-proxima {
+            background: rgba(96, 165, 250, 0.3);
+            color: #60a5fa;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin: 2.5rem 0 1.5rem 0;
+            padding-top: 1.5rem;
+            border-top: 2px solid rgba(96, 165, 250, 0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .clase-header {
+                flex-direction: column;
+            }
+
+            .clase {
+                padding: 1rem;
+            }
+
+            .clase-numero {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cronograma de Formación</h1>
+            <p class="subtitle">Discípulos 2026 — @idcentro</p>
+        </header>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="todos">Todas las clases</button>
+            <button class="filter-btn" data-filter="proximas">Próximas</button>
+            <button class="filter-btn" data-filter="presencial">Presencial</button>
+            <button class="filter-btn" data-filter="virtual">Virtual</button>
+        </div>
+
+        <div class="timeline" id="timeline">
+            <!-- Generado por JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Obtener fecha actual
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
+        // Datos del cronograma
+        const clases = [
+            {
+                numero: '01',
+                materia: 'Sanidad Interior 1',
+                fecha: '10 de Abril',
+                fechaObj: new Date('2026-04-10'),
+                fechaMax: new Date('2026-04-10'),
+                modalidad: 'Presencial',
+                maestro: 'Carlos Mraida',
+                contenido: 'Qué es y cómo ministrar sanidad interior',
+                materiales: ['Leer el libro: "Qué más hacer"'],
+                lectura: 'Marcos 1:1-22'
+            },
+            {
+                numero: '02',
+                materia: 'Sanidad Interior 1',
+                fecha: 'Semana del 13-19 de Abril',
+                fechaObj: new Date('2026-04-13'),
+                fechaMax: new Date('2026-04-19'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Carlos Mraida',
+                contenido: 'Identificando las fortalezas. Fortalezas generacionales',
+                materiales: [
+                    'Leer el libro: "Qué más hacer"'
+                ],
+                videos: [
+                    { titulo: 'Fortalezas Clase 1', url: 'https://iframe.mediadelivery.net/play/403415/8a9d23f4-2681-468e-9d86-be51591bba90' },
+                    { titulo: 'Fortalezas Clase 2', url: 'https://iframe.mediadelivery.net/play/403415/ad44153e-cfe3-4300-a0e6-6d7c637ff8d6' }
+                ],
+                lectura: 'Marcos 1-8'
+            },
+            {
+                numero: '03',
+                materia: 'Sanidad Interior 1',
+                fecha: 'Semana del 20-26 de Abril',
+                fechaObj: new Date('2026-04-20'),
+                fechaMax: new Date('2026-04-26'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Carlos Mraida',
+                contenido: 'Detonantes. Síntomas de las fortalezas',
+                materiales: [
+                    'Leer el libro: "Qué más hacer"'
+                ],
+                videos: [
+                    { titulo: 'Fortalezas Clase 3', url: 'https://iframe.mediadelivery.net/play/403415/e3a23307-f485-446d-abb2-63368f2f2e19' },
+                    { titulo: 'Fortalezas Clase 4', url: 'https://iframe.mediadelivery.net/play/403415/49b1f24a-0561-45eb-acf7-683bbcd79321' }
+                ],
+                lectura: 'Marcos 9-16'
+            },
+            {
+                numero: '04',
+                materia: 'Sanidad Interior 1',
+                fecha: 'Semana del 27 de Abril - 3 de Mayo',
+                fechaObj: new Date('2026-04-27'),
+                fechaMax: new Date('2026-05-03'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Carlos Mraida',
+                contenido: 'Estrategias para las fortalezas I y II',
+                materiales: [
+                    'Leer el libro: "Qué más hacer"'
+                ],
+                videos: [
+                    { titulo: 'Fortalezas Clase 5', url: 'https://iframe.mediadelivery.net/play/403415/de4eb0f9-5fa1-40b2-b65c-7f32fb91a2a2' },
+                    { titulo: 'Fortalezas Clase 6', url: 'https://iframe.mediadelivery.net/play/403415/b94e08f8-463f-49fd-bc2d-68d905d19c1d' }
+                ]
+            },
+            {
+                numero: '05',
+                materia: 'Clínica Pastoral con Sarab Rey',
+                fecha: 'Viernes 8 - Domingo 10 de Mayo',
+                fechaObj: new Date('2026-05-08'),
+                fechaMax: new Date('2026-05-10'),
+                modalidad: 'Presencial',
+                maestro: 'Sarab Rey',
+                contenido: 'Clínica Pastoral',
+                materiales: [
+                    'Tomar notas de las presentaciones y responder a la guía'
+                ],
+                tipo: 'clinica'
+            },
+            {
+                numero: '06',
+                materia: 'Vida Espiritual',
+                fecha: 'Semana del 11-17 de Mayo',
+                fechaObj: new Date('2026-05-11'),
+                fechaMax: new Date('2026-05-17'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Sebastián Golluscio',
+                contenido: 'Espiritualidad Simple 1',
+                materiales: [
+                    'Leer el libro: "Espiritualidad simple"'
+                ]
+            },
+            {
+                numero: '07',
+                materia: 'Vida Espiritual',
+                fecha: 'Viernes 22 de Mayo',
+                fechaObj: new Date('2026-05-22'),
+                fechaMax: new Date('2026-05-22'),
+                modalidad: 'Presencial',
+                maestro: 'Sebastián Golluscio',
+                contenido: 'Espiritualidad Simple 2',
+                materiales: [
+                    'Leer el libro: "Espiritualidad simple"'
+                ]
+            },
+            {
+                numero: '08',
+                materia: 'Vida Espiritual',
+                fecha: 'Semana del 25-31 de Mayo',
+                fechaObj: new Date('2026-05-25'),
+                fechaMax: new Date('2026-05-31'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Sebastián Golluscio',
+                contenido: 'Espiritualidad Simple 3',
+                materiales: [
+                    'Leer el libro: "Espiritualidad simple"'
+                ]
+            },
+            {
+                numero: '09',
+                materia: 'Vida Espiritual',
+                fecha: 'Semana del 1-7 de Junio',
+                fechaObj: new Date('2026-06-01'),
+                fechaMax: new Date('2026-06-07'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Sebastián Golluscio',
+                contenido: 'Espiritualidad Simple 4',
+                materiales: [
+                    'Leer el libro: "Espiritualidad simple"'
+                ]
+            },
+            {
+                numero: '10',
+                materia: 'Hermenéutica bíblica y Predicación',
+                fecha: 'Semana del 8-14 de Junio',
+                fechaObj: new Date('2026-06-08'),
+                fechaMax: new Date('2026-06-14'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Carlos Mraida',
+                contenido: 'Principios de interpretación. Principios para la predicación',
+                materiales: [
+                    'Preparación de 2 sermones de 15\' cada uno'
+                ]
+            },
+            {
+                numero: '11',
+                materia: 'Hermenéutica bíblica y Predicación',
+                fecha: 'Viernes 19 de Junio',
+                fechaObj: new Date('2026-06-19'),
+                fechaMax: new Date('2026-06-19'),
+                modalidad: 'Presencial',
+                maestro: 'Carlos Mraida',
+                contenido: 'Taller de predicación',
+                materiales: [
+                    'Presentación de los sermones preparados'
+                ]
+            },
+            {
+                numero: '12',
+                materia: 'Hermenéutica de la realidad',
+                fecha: 'Semana del 22-28 de Junio',
+                fechaObj: new Date('2026-06-22'),
+                fechaMax: new Date('2026-06-28'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Carlos Mraida',
+                contenido: 'Cómo pensar bíblicamente',
+                materiales: []
+            },
+            {
+                numero: '13',
+                materia: 'Eclesiología y Vida en Comunidad',
+                fecha: 'Semana del 29 de Junio - 5 de Julio',
+                fechaObj: new Date('2026-06-29'),
+                fechaMax: new Date('2026-07-05'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Florencia Mraida',
+                contenido: 'La Importancia de la Iglesia',
+                materiales: []
+            },
+            {
+                numero: '14',
+                materia: 'Eclesiología y Vida en Comunidad',
+                fecha: 'Semana del 6-12 de Julio',
+                fechaObj: new Date('2026-07-06'),
+                fechaMax: new Date('2026-07-12'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Florencia Mraida',
+                contenido: 'El ADN de la IEC',
+                materiales: []
+            },
+            {
+                numero: '15',
+                materia: 'Eclesiología y Vida en Comunidad',
+                fecha: 'Viernes 17 de Julio',
+                fechaObj: new Date('2026-07-17'),
+                fechaMax: new Date('2026-07-17'),
+                modalidad: 'Presencial',
+                maestro: 'Lucía Prado y Carlos Mraida',
+                contenido: 'El Trabajo en equipo',
+                materiales: []
+            },
+            {
+                numero: '16',
+                materia: 'Eclesiología y Vida en Comunidad',
+                fecha: 'Semana del 20-26 de Julio',
+                fechaObj: new Date('2026-07-20'),
+                fechaMax: new Date('2026-07-26'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Florencia Mraida y Analía Sebastiano',
+                contenido: 'La estructura de la IEC',
+                materiales: []
+            },
+            {
+                numero: '17',
+                materia: 'Eclesiología y Vida en Comunidad',
+                fecha: 'Semana del 27 de Julio - 2 de Agosto',
+                fechaObj: new Date('2026-07-27'),
+                fechaMax: new Date('2026-08-02'),
+                modalidad: 'Virtual Asincrónica o Presencial',
+                maestro: 'Miriam Bloise',
+                contenido: 'La adoración comunitaria',
+                materiales: []
+            },
+            {
+                numero: '18',
+                materia: 'Eclesiología y Vida en Comunidad',
+                fecha: 'Semana del 3-9 de Agosto',
+                fechaObj: new Date('2026-08-03'),
+                fechaMax: new Date('2026-08-09'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Lucía Prado',
+                contenido: 'Generando un espíritu de cuerpo en la iglesia y sentido de pertenencia',
+                materiales: []
+            },
+            {
+                numero: '19',
+                materia: 'Sanidad física y milagros',
+                fecha: 'Semana del 10-16 de Agosto',
+                fechaObj: new Date('2026-08-10'),
+                fechaMax: new Date('2026-08-16'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Ezequiel Mangonnet',
+                contenido: 'Dinámica de orar por enfermos en los cultos',
+                materiales: []
+            },
+            {
+                numero: '20',
+                materia: 'Sanidad física y milagros',
+                fecha: 'Semana del 17-23 de Agosto',
+                fechaObj: new Date('2026-08-17'),
+                fechaMax: new Date('2026-08-23'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Ezequiel Mangonnet',
+                contenido: 'Dinámica de orar por enfermos en los cultos',
+                materiales: []
+            },
+            {
+                numero: '21',
+                materia: 'Sanidad Física y milagros',
+                fecha: 'Jueves 27 - Viernes 28 de Agosto',
+                fechaObj: new Date('2026-08-27'),
+                fechaMax: new Date('2026-08-28'),
+                modalidad: 'Presencial',
+                maestro: 'Randy Clark',
+                contenido: 'Clínica con Randy Clark',
+                materiales: [
+                    'Tomar notas de las presentaciones y responder a la guía'
+                ],
+                tipo: 'clinica'
+            },
+            {
+                numero: '22',
+                materia: 'Sanidad física y milagros',
+                fecha: 'Semana del 31 de Agosto - 6 de Septiembre',
+                fechaObj: new Date('2026-08-31'),
+                fechaMax: new Date('2026-09-06'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Ezequiel Mangonnet',
+                contenido: 'Dinámica de orar por enfermos en los cultos',
+                materiales: []
+            },
+            {
+                numero: '24',
+                materia: 'Ministerios: Consultorio Pastoral',
+                fecha: 'Viernes 18 de Septiembre',
+                fechaObj: new Date('2026-09-18'),
+                fechaMax: new Date('2026-09-18'),
+                modalidad: 'Presencial',
+                maestro: 'Valeria Golluscio',
+                contenido: 'Consultorio Pastoral',
+                materiales: []
+            },
+            {
+                numero: '26',
+                materia: 'Paternidad',
+                fecha: 'Viernes 2 de Octubre',
+                fechaObj: new Date('2026-10-02'),
+                fechaMax: new Date('2026-10-02'),
+                modalidad: 'Presencial',
+                maestro: 'Florencia Mraida y Carlos Mraida',
+                contenido: 'Paternidad 1',
+                materiales: [
+                    'Leer el libro: "Paternidad. Donde todo empieza y todo se sana"'
+                ]
+            },
+            {
+                numero: '27',
+                materia: 'Paternidad',
+                fecha: 'Semana del 5-11 de Octubre',
+                fechaObj: new Date('2026-10-05'),
+                fechaMax: new Date('2026-10-11'),
+                modalidad: 'Virtual asincrónica',
+                maestro: 'Florencia Mraida y Carlos Mraida',
+                contenido: 'Paternidad 2',
+                materiales: [
+                    'Leer el libro: "Paternidad. Donde todo empieza y todo se sana"'
+                ]
+            },
+            {
+                numero: '28',
+                materia: 'Paternidad',
+                fecha: 'Semana del 12-16 de Octubre',
+                fechaObj: new Date('2026-10-12'),
+                fechaMax: new Date('2026-10-16'),
+                modalidad: 'Virtual asincrónica',
+                maestro: 'Florencia Mraida y Carlos Mraida',
+                contenido: 'Paternidad 3',
+                materiales: [
+                    'Leer el libro: "Paternidad. Donde todo empieza y todo se sana"'
+                ]
+            },
+            {
+                numero: '29',
+                materia: 'Pastoral de la Familia',
+                fecha: 'Sábado 17 de Octubre',
+                fechaObj: new Date('2026-10-17'),
+                fechaMax: new Date('2026-10-17'),
+                modalidad: 'Presencial',
+                maestro: 'Sebastián Golluscio',
+                contenido: 'Clínica de Familia II',
+                materiales: [],
+                tipo: 'clinica'
+            },
+            {
+                numero: '30',
+                materia: 'Paternidad',
+                fecha: 'Semana del 19-25 de Octubre',
+                fechaObj: new Date('2026-10-19'),
+                fechaMax: new Date('2026-10-25'),
+                modalidad: 'Virtual asincrónica',
+                maestro: 'Florencia Mraida y Carlos Mraida',
+                contenido: 'Paternidad 4',
+                materiales: [
+                    'Leer el libro: "Paternidad. Donde todo empieza y todo se sana"'
+                ]
+            },
+            {
+                numero: '31',
+                materia: 'Pastoral de la Familia',
+                fecha: 'Semana del 26 de Octubre - 1 de Noviembre',
+                fechaObj: new Date('2026-10-26'),
+                fechaMax: new Date('2026-11-01'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Sebastián Golluscio',
+                contenido: 'Bases de la pastoral de familia',
+                materiales: []
+            },
+            {
+                numero: '32',
+                materia: 'Pastoral de la Familia',
+                fecha: 'Semana del 2-8 de Noviembre',
+                fechaObj: new Date('2026-11-02'),
+                fechaMax: new Date('2026-11-08'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Sebastián Golluscio',
+                contenido: 'Bases para el matrimonio',
+                materiales: []
+            },
+            {
+                numero: '33',
+                materia: 'Pastoral de la Familia',
+                fecha: 'Semana del 9-15 de Noviembre',
+                fechaObj: new Date('2026-11-09'),
+                fechaMax: new Date('2026-11-15'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Sebastián Golluscio',
+                contenido: 'Bases de la paternidad',
+                materiales: []
+            },
+            {
+                numero: '34',
+                materia: 'Desarrollo Personal',
+                fecha: 'Semana del 16-22 de Noviembre',
+                fechaObj: new Date('2026-11-16'),
+                fechaMax: new Date('2026-11-22'),
+                modalidad: 'Virtual Asincrónica',
+                maestro: 'Daniel González',
+                contenido: 'Administración Financiera Personal',
+                materiales: [
+                    'Leer el libro: "Dónde se fue el Dinero"'
+                ]
+            },
+            {
+                numero: '35',
+                materia: 'Cierre del año',
+                fecha: 'Viernes 27 de Noviembre',
+                fechaObj: new Date('2026-11-27'),
+                fechaMax: new Date('2026-11-27'),
+                modalidad: 'Presencial',
+                maestro: 'Pastores',
+                contenido: 'Ministración',
+                materiales: []
+            }
+        ];
+
+        function determinarEstado(fechaMax) {
+            if (fechaMax < hoy) return 'pasada';
+            return 'proxima';
+        }
+
+        function getModalidadBadge(modalidad) {
+            if (modalidad.includes('Presencial')) return 'badge-presencial';
+            if (modalidad.includes('Virtual')) return 'badge-virtual';
+            return '';
+        }
+
+        function getModalidadTexto(modalidad) {
+            if (modalidad.includes('Presencial')) return 'Presencial';
+            if (modalidad.includes('Virtual')) return 'Virtual';
+            return modalidad;
+        }
+
+        function renderClase(clase) {
+            const estado = determinarEstado(clase.fechaMax);
+            const badgeClass = getModalidadBadge(clase.modalidad);
+            const badgeTexto = getModalidadTexto(clase.modalidad);
+
+            let videosHTML = '';
+            if (clase.videos && clase.videos.length > 0) {
+                videosHTML = '<div style="margin-top: 0.8rem;">';
+                clase.videos.forEach(video => {
+                    videosHTML += `
+                        <div class="video-link">
+                            <a href="${video.url}" target="_blank" rel="noopener noreferrer">${video.titulo}</a>
+                        </div>
+                    `;
+                });
+                videosHTML += '</div>';
+            }
+
+            let lecturaBonusHTML = '';
+            if (clase.lectura) {
+                lecturaBonusHTML = `<div class="lectura-extra">📖 Lectura para esta semana: ${clase.lectura}</div>`;
+            }
+
+            let materialesHTML = '';
+            if (clase.materiales && clase.materiales.length > 0) {
+                materialesHTML = '<div class="materiales">';
+                materialesHTML += '<div class="materiales-titulo">Materiales</div>';
+                clase.materiales.forEach(material => {
+                    materialesHTML += `<div class="material-item">${material}</div>`;
+                });
+                materialesHTML += '</div>';
+            }
+
+            return `
+                <div class="clase ${estado}" data-modalidad="${badgeTexto.toLowerCase()}">
+                    <div class="clase-content">
+                        <div class="clase-header">
+                            <div class="clase-numero">${clase.numero}</div>
+                            <div class="clase-info">
+                                <div class="materia">${clase.materia}</div>
+                                <div class="maestro">👨‍🏫 ${clase.maestro}</div>
+                                <div class="fecha-badge ${estado === 'pasada' ? 'fecha-pasada' : ''}">${clase.fecha}</div>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-start;">
+                                <span class="badge ${badgeClass}">${badgeTexto}</span>
+                                ${estado === 'pasada' ? '<span class="estado-badge estado-pasada">Completada</span>' : '<span class="estado-badge estado-proxima">Próxima</span>'}
+                            </div>
+                        </div>
+                        
+                        <div class="contenido">
+                            <div class="contenido-titulo">Contenido</div>
+                            <div class="contenido-texto">${clase.contenido}</div>
+                            ${videosHTML}
+                            ${lecturaBonusHTML}
+                        </div>
+                        
+                        ${materialesHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTimeline(filter = 'todos') {
+            let clasesAMostrar = clases;
+
+            if (filter === 'proximas') {
+                clasesAMostrar = clases.filter(c => determinarEstado(c.fechaMax) === 'proxima');
+            } else if (filter === 'presencial') {
+                clasesAMostrar = clases.filter(c => c.modalidad.includes('Presencial'));
+            } else if (filter === 'virtual') {
+                clasesAMostrar = clases.filter(c => c.modalidad.includes('Virtual'));
+            }
+
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            let currentSection = '';
+            clasesAMostrar.forEach(clase => {
+                const section = clase.numero <= '9' ? 'Sanidad Interior' : 
+                               clase.numero <= '18' ? 'Vida Espiritual & Hermenéutica' :
+                               clase.numero <= '22' ? 'Sanidad Física' :
+                               clase.numero <= '24' ? 'Ministerios' :
+                               'Paternidad & Conclusión';
+
+                if (section !== currentSection) {
+                    currentSection = section;
+                    const sectionEl = document.createElement('div');
+                    sectionEl.className = 'section-title';
+                    sectionEl.textContent = section;
+                    timeline.appendChild(sectionEl);
+                }
+
+                const claseEl = document.createElement('div');
+                claseEl.innerHTML = renderClase(clase);
+                timeline.appendChild(claseEl.firstElementChild);
+            });
+        }
+
+        // Event listeners para filtros
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                renderTimeline(this.dataset.filter);
+            });
+        });
+
+        // Render inicial
+        renderTimeline();
+    </script>
+</body>
+</html>
